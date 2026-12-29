@@ -1,23 +1,38 @@
 import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
-const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
+function databaseUrl(): string {
+  return (process.env["DATABASE_URL"] ?? "").trim();
+}
+
+function isPublished(): boolean {
+  return (process.env["CURSOR_APP_ID"] ?? "").trim() !== "";
+}
+
+const cache = globalThis as unknown as {
+  dbPool?: pg.Pool;
+  dbLocal?: Promise<PGlite>;
+};
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
-  if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  const url = databaseUrl();
+  if (url !== "") {
+    cache.dbPool ??= new pg.Pool({
+      connectionString: url,
+      max: 2,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 8_000,
+    });
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
   const building =
     process.env.npm_lifecycle_event === "build" ||
     process.env.NEXT_PHASE === "phase-production-build";
-  if (published && !building) {
+  if (isPublished() && !building) {
     throw new Error(
       "DATABASE_URL is not set: declare the database in cursor-app.json and publish again",
     );
@@ -30,6 +45,7 @@ export async function sql<T = Record<string, unknown>>(
 }
 
 async function startLocal(): Promise<PGlite> {
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
