@@ -12,13 +12,15 @@ If your MTS sheet uses different headers, they are kept as the first row. A new 
 
 ## Local
 
+Do **not** open http://localhost:43123 — that was the old Next.js preview and returns `ERR_EMPTY_RESPONSE`.
+
 ```bash
 cd ops-board
 npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://127.0.0.1:5173).
+Then open **http://localhost:5173/** (binds `0.0.0.0:5173`).
 
 ```bash
 npm run test:excel   # sample .xlsx round-trip: upload parse → edit → export
