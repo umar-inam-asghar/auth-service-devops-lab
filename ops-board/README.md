@@ -1,22 +1,44 @@
-# Ops desk
+# Ops board (frontend)
 
-Private personal ops board for capturing work from group chat, meetings, and SQL or ticket paragraphs. It is not a Jira clone.
+Three sections:
 
-Sign-in is Grok Build (private app). There is no homemade login.
+1. **Home** — what each area is for, with open-row counts
+2. **MTS work** — upload an MTS tracking `.xlsx`, edit in the browser, download an updated workbook
+3. **EgyptTrade** — daily coordination for today (Asia/Karachi), stored in `localStorage`
 
-## Daily use
+No server or database in this version. The Excel file stays the source of truth.
 
-- **Capture:** paste from Cursor or chat. First line becomes the title; a `PROJ-123` key is picked up when present.
-- **Refresh pending today:** due today or overdue, and not done. Dates use **Asia/Karachi**.
-- **Morning / evening checklists:** seeded with default steps. Edit, add, or remove any row. Checks reset each Karachi calendar day; the list itself persists.
-
-Types: ticket, reminder, query, meeting follow-up. Status: open, waiting, done.
+If your MTS sheet uses different headers, they are kept as the first row. A new blank table uses: ID, Task, Owner, Status, Due, Notes. Column remap can be added later.
 
 ## Local
 
 ```bash
+cd ops-board
 npm install
 npm run dev
 ```
 
-Local identity is simulated. Data lives in `.pglite/` until you publish (Postgres is provisioned then).
+Open the URL Vite prints (usually http://127.0.0.1:5173).
+
+```bash
+npm run test:excel   # sample .xlsx round-trip: upload parse → edit → export
+npm run build
+npm run preview
+```
+
+### MTS upload / export
+
+1. Open **MTS work**
+2. Upload `.xlsx`
+3. Edit cells, add/remove rows
+4. **Download .xlsx** and open it in Excel — edits should be there
+
+## Vercel Hobby
+
+1. Push this repo to GitHub
+2. [Import the project](https://vercel.com/new) on Vercel
+3. Root directory: `ops-board`
+4. Framework: Vite (build `npm run build`, output `dist`)
+5. Deploy
+
+`vercel.json` rewrites all routes to `index.html` for the Home / MTS / EgyptTrade tabs.

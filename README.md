@@ -1,3 +1,3 @@
 # auth-service-devops-lab
 
-Personal **Ops desk** lives in [`ops-board/`](ops-board/): a private capture board for tickets, reminders, queries, and meeting follow-ups.
+Frontend **ops board** lives in [`ops-board/`](ops-board/): Home, MTS Excel tracking, and EgyptTrade daily coordination. Import `ops-board` on Vercel Hobby.
